@@ -8,7 +8,7 @@ COPY src ./src
 RUN npm run build && npm prune --omit=dev
 
 # The converter image already holds gordon-doc, LibreOffice Writer and the Noto CJK fonts.
-FROM gordonkit/gordon-doc-converter:1.0.0
+FROM gordonkit/gordon-doc-converter:1.1.0
 
 LABEL org.opencontainers.image.licenses="Apache-2.0" \
     org.opencontainers.image.source="https://github.com/gordonkit/docforge" \
