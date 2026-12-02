@@ -86,7 +86,7 @@ function australianSpelling(markdown) {
 }
 
 const escapeHtml = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const slug = (text) => text.toLowerCase().replace(/<[^>]+>/g, '').replace(/[^\p{L}\p{N}\s-]/gu, '').trim().replace(/\s+/g, '-');
+const slug = (text) => text.toLowerCase().replace(/<[^>]+>/g, '').replace(/[<>]/g, '').replace(/[^\p{L}\p{N}\s-]/gu, '').trim().replace(/\s+/g, '-');
 
 const repoUrl = 'https://github.com/gordonkit/docforge';
 const locales = [
@@ -140,7 +140,7 @@ const marked = new Marked({
     heading({ tokens, depth }) {
       const html = this.parser.parseInline(tokens);
       const id = slug(html);
-      if (depth === 2) currentToc.push({ id, text: html.replace(/<[^>]+>/g, '') });
+      if (depth === 2) currentToc.push({ id, text: html.replace(/<[^>]+>/g, '').replace(/[<>]/g, '') });
       return `<h${depth} id="${id}">${html}</h${depth}>\n`;
     },
     code({ text, lang }) {

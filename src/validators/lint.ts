@@ -152,7 +152,7 @@ export function lintDocument(document: DocForgeDocument, options: LintOptions): 
 
   for (const [field, text] of [['header', document.header], ['footer', document.footer]] as const) {
     if (text === undefined) continue;
-    const unknown = [...text.matchAll(/\{([^}]*)\}/g)].map((match) => match[1]).filter((name) => name !== 'page' && name !== 'pages');
+    const unknown = [...text.matchAll(/\{([^{}]*)\}/g)].map((match) => match[1]).filter((name) => name !== 'page' && name !== 'pages');
     if (unknown.length > 0) {
       add({
         code: 'unknown-placeholder',
