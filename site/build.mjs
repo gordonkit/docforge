@@ -86,7 +86,24 @@ function australianSpelling(markdown) {
 }
 
 const escapeHtml = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const slug = (text) => text.toLowerCase().replace(/<[^>]+>/g, '').replace(/[<>]/g, '').replace(/[^\p{L}\p{N}\s-]/gu, '').trim().replace(/\s+/g, '-');
+// Removes every tag in one pass. Repeated regex replaces can leave "<script" behind for input
+// like "<<b>script>", so scan for the closing ">" and drop stray angle brackets as well.
+function stripTags(text) {
+  let out = '';
+  let index = 0;
+  while (index < text.length) {
+    const open = text.indexOf('<', index);
+    if (open === -1) {
+      out += text.slice(index);
+      break;
+    }
+    out += text.slice(index, open);
+    const close = text.indexOf('>', open + 1);
+    index = close === -1 ? open + 1 : close + 1;
+  }
+  return out.replace(/>/g, '');
+}
+const slug = (text) => stripTags(text.toLowerCase()).replace(/[^\p{L}\p{N}\s-]/gu, '').trim().replace(/\s+/g, '-');
 
 const repoUrl = 'https://github.com/gordonkit/docforge';
 const locales = [
@@ -140,7 +157,7 @@ const marked = new Marked({
     heading({ tokens, depth }) {
       const html = this.parser.parseInline(tokens);
       const id = slug(html);
-      if (depth === 2) currentToc.push({ id, text: html.replace(/<[^>]+>/g, '').replace(/[<>]/g, '') });
+      if (depth === 2) currentToc.push({ id, text: stripTags(html) });
       return `<h${depth} id="${id}">${html}</h${depth}>\n`;
     },
     code({ text, lang }) {
